@@ -166,9 +166,13 @@ body {
   scrollbar-color: rgb(255 255 255 / 0.15) transparent;
 }
 
-@keyframes marquee {
-  0%, 15% { transform: translateX(0); }
-  85%, 100% { transform: translateX(var(--shift, 0)); }
+/* ---------- Player text: single line, clipped with an ellipsis — never scrolls, never wraps ---------- */
+.track-line {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -20,14 +20,9 @@ export default function LanguageSwitcher() {
           aria-pressed={lang === l}
           className="relative flex items-center justify-center rounded-full px-2.5 py-1 text-xs font-semibold uppercase leading-snug tracking-wider"
         >
-          {lang === l && (
-            <motion.span
-              layoutId="lang-pill"
-              className="absolute inset-0 rounded-full bg-accent"
-              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            />
-          )}
-          <span className={`relative transition-colors ${lang === l ? 'text-ink' : 'text-snow/60 hover:text-snow'}`}>
+          {/* Instant highlight — no sliding pill animation */}
+          {lang === l && <span className="absolute inset-0 rounded-full bg-accent" />}
+          <span className={`relative ${lang === l ? 'text-ink' : 'text-snow/60 hover:text-snow'}`}>
             {l}
           </span>
         </button>

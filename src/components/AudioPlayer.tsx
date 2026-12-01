@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useI18n } from '../i18n';
 import { url } from '../assets';
@@ -137,18 +137,8 @@ export default function AudioPlayer() {
 
 /* ------------------------------------------------------------------ */
 
+/** Title + artist: each on ONE line, clipped with "…" (.track-line in index.css) — never scrolls or wraps */
 function TrackInfo({ title, artist, playing }: { title: string; artist: string; playing: boolean }) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const [shift, setShift] = useState(0);
-
-  // Long titles gently scroll back and forth instead of being cut off
-  useLayoutEffect(() => {
-    const box = boxRef.current;
-    const text = textRef.current;
-    if (box && text) setShift(Math.min(0, box.clientWidth - text.scrollWidth));
-  }, [title]);
-
   return (
     <div className="flex min-w-0 items-center gap-3">
       <span
@@ -157,17 +147,9 @@ function TrackInfo({ title, artist, playing }: { title: string; artist: string; 
         }`}
         aria-hidden
       />
-      <div className="flex w-40 min-w-0 flex-col gap-0.5 sm:w-48" title={`${title} — ${artist}`}>
-        <div ref={boxRef} className="overflow-hidden">
-          <div
-            ref={textRef}
-            className="w-max whitespace-nowrap text-[15px] font-semibold leading-snug text-white"
-            style={shift < 0 ? { ['--shift' as string]: `${shift}px`, animation: 'marquee 8s ease-in-out infinite alternate' } : undefined}
-          >
-            {title}
-          </div>
-        </div>
-        <div className="truncate text-[13px] leading-snug text-snow/85">{artist}</div>
+      <div className="flex w-32 min-w-0 flex-col gap-0.5 sm:w-48" title={`${title} — ${artist}`}>
+        <div className="track-line text-[15px] font-semibold leading-snug text-white">{title}</div>
+        <div className="track-line text-[13px] leading-snug text-snow/85">{artist}</div>
       </div>
     </div>
   );

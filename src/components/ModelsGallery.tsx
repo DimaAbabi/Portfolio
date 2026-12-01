@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { SearchX } from 'lucide-react';
 import { modelsData, type ModelItem } from '../data/modelsData';
 import { useI18n, type DictKey } from '../i18n';
@@ -60,11 +60,11 @@ export default function ModelsGallery({ onOpen }: { onOpen: (list: ModelItem[], 
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((m, i) => (
-              <ModelCard key={m.id} model={m} index={i} onClick={() => onOpen(filtered, i)} />
-            ))}
-          </AnimatePresence>
+          {/* No layout/exit animations: a language switch reflows text, and layout animations made the
+              cards visibly slide/snap into their new positions. New cards (after filtering) just fade in. */}
+          {filtered.map((m, i) => (
+            <ModelCard key={m.id} model={m} index={i} onClick={() => onOpen(filtered, i)} />
+          ))}
         </div>
 
         {filtered.length === 0 && (
@@ -99,14 +99,11 @@ function ModelCard({ model, index, onClick }: { model: ModelItem; index: number;
   const [loaded, setLoaded] = useState(false);
 
   return (
-    // Entry/exit animation lives on the wrapper; hover (scale + glow) is pure CSS on .model-card,
-    // so Framer's inline transform never overrides it.
+    // Fade-in on mount only (hover is pure CSS on .model-card)
     <motion.div
-      layout="position"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, transition: { duration: 0.15 } }}
-      transition={{ duration: 0.3, delay: Math.min(index, 12) * 0.025 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25, delay: Math.min(index, 12) * 0.02 }}
     >
       <article
         onClick={onClick}

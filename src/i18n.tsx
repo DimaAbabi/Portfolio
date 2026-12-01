@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Localized } from './data/modelsData';
 
 export type Lang = 'ru' | 'en' | 'cz' | 'lt';
@@ -88,11 +88,29 @@ function initialLang(): Lang {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(initialLang);
+  const [lang, setLangState] = useState<Lang>(initialLang);
+  const anchor = useRef<{ el: Element; top: number } | null>(null);
 
-  useEffect(() => {
-    localStorage.setItem('lang', lang);
+  // Switch language WITHOUT the page jumping: texts above the viewport change length (e.g. the About bio),
+  // which on iOS Safari (no native scroll anchoring) shifted everything you were looking at.
+  // Remember an element in view + its position, and restore it right after the new texts render.
+  const setLang = (next: Lang) => {
+    if (next === lang) return;
+    const el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.4);
+    anchor.current = el && el.closest('main') ? { el, top: el.getBoundingClientRect().top } : null;
+    setLangState(next);
+  };
+
+  // useLayoutEffect: runs after the DOM update but BEFORE the browser paints → no visible flash/jump
+  useLayoutEffect(() => {
     document.documentElement.lang = lang === 'cz' ? 'cs' : lang; // ISO code for Czech is "cs"
+    localStorage.setItem('lang', lang);
+    const a = anchor.current;
+    anchor.current = null;
+    if (a && a.el.isConnected) {
+      const shift = a.el.getBoundingClientRect().top - a.top;
+      if (Math.abs(shift) > 0.5) window.scrollBy({ top: shift, behavior: 'instant' });
+    }
   }, [lang]);
 
   const value: I18nCtx = {
