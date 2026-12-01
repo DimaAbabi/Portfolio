@@ -1,0 +1,234 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Body text: clean geometric sans. UI accents/headers: pixel font (Tiny5: clean glyphs, Cyrillic + Czech). */
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: 'Tiny5', 'Space Grotesk', monospace;
+  --font-mono: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; /* UI text stays sans */
+
+  --color-ink: #07070b;
+  --color-snow: #f2efe6;
+  /* The ONE accent (cyan) — active states, hovers, key highlights; matches the avatar frame */
+  --color-accent: #00e5ff;
+
+  --animate-spin-slow: spin 2.4s linear infinite;
+}
+
+/* Glass panel — reserved for a few large/fixed surfaces (about card, modal, player, lang switch).
+   Never put this on repeated elements like cards: dozens of backdrop-filter layers exhaust GPU memory
+   and make Chrome blank the viewport to grey on fast scroll. */
+@utility glass {
+  background: rgb(14 14 20 / 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.7); /* soft depth only — no inset line */
+}
+
+/* Inventory slot — opaque dark blue-grey UI panel, no backdrop-filter, cheap to composite */
+@utility slot {
+  background: linear-gradient(180deg, #161b26 0%, #131720 100%);
+  border: 1px solid rgb(255 255 255 / 0.09);
+}
+
+/* ---------- Card hover: ONLY the border colour changes ----------
+   No scale, no lift, no shadow — the card never changes size or geometry. */
+.model-card {
+  transition: border-color 150ms;
+}
+.model-card:hover,
+.model-card:focus-visible {
+  border-color: var(--color-accent);
+}
+
+/* ---------- Pressable game buttons ---------- */
+.press {
+  transition: color 120ms, border-color 120ms, background-color 120ms;
+}
+
+/* ---------- Pixel badge (poly type etc.) ---------- */
+.pixel-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 calc(6px - 0.06em) 0 7px; /* flexbox centres vertically; right side offsets the trailing letter-spacing */
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: #0c0f16;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35; /* room for á, č, ř etc. */
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-snow);
+}
+.pixel-badge.is-accent {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ---------- Avatar: clean, perfectly round cyan frame (Hero + About) ---------- */
+.avatar-frame {
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #00ffff;
+  box-shadow:
+    0 0 0 2px #05080d,                /* thin dark outline around the cyan frame */
+    0 0 15px rgba(0, 255, 255, 0.4);  /* soft cyan glow */
+  background: #05080d;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-ink);
+  color-scheme: dark;
+  /* Always reserve the scrollbar's space: when the modal locks scrolling (body overflow: hidden) the
+     scrollbar disappears, and without this the whole page would jump sideways by its width. */
+  scrollbar-gutter: stable;
+}
+
+/* NOTE: no background on body — it would paint over the fixed z-index:-1 backdrop */
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--color-snow);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- Atmosphere overlays ---------- */
+.bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh; /* mobile: cover the area behind collapsing browser toolbars too */
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 40%, rgb(3 3 6 / 0.85) 100%),
+    linear-gradient(rgb(7 7 11 / 0.35), rgb(7 7 11 / 0.35));
+}
+
+.grain {
+  position: fixed;
+  inset: -6%; /* small overscan only — keeps the composited layer cheap */
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(5) infinite;
+  will-change: transform;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+::selection {
+  background: rgb(0 229 255 / 0.35);
+}
+
+/* ---------- Cursor ----------
+   Pixel-art cursors (Kenney "Cursor Pixel Pack", CC0 — see public/Cursor/LICENSE.txt), 32×32 PNG.
+   They are real OS (hardware) cursor images, so they track the mouse 1:1 with zero lag — no JS, no lerp.
+   Numbers after url() = hotspot (the pixel that clicks). Touch devices keep default behaviour. */
+@media (pointer: fine) {
+  html.custom-cursor,
+  html.custom-cursor * {
+    cursor: url('/Cursor/pointer.png') 3 3, default !important;
+  }
+  html.custom-cursor :is(a, button, [role="button"], [role="slider"], [role="tab"], input[type="range"], label, [data-cursor]),
+  html.custom-cursor :is(a, button, [role="button"], [role="slider"], [role="tab"], input[type="range"], label, [data-cursor]) * {
+    cursor: url('/Cursor/hand.png') 11 3, pointer !important;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+
+@keyframes marquee {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(var(--shift, 0)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .grain { animation: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Spotify-style volume slider ----------
+   Thin 4px line: white fill on a grey track; on hover/focus the fill turns green and a round thumb appears. */
+input[type='range'].volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px; /* generous hit area; the visible line is drawn by the track below */
+  background: transparent;
+  outline: none;
+}
+input[type='range'].volume-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--fill, #f2efe6) var(--val), rgb(255 255 255 / 0.22) var(--val));
+}
+input[type='range'].volume-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--fill, #f2efe6) var(--val), rgb(255 255 255 / 0.22) var(--val));
+}
+input[type='range'].volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px; /* centre on the 4px track */
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+input[type='range'].volume-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+input[type='range'].volume-slider:hover,
+input[type='range'].volume-slider:focus-visible,
+input[type='range'].volume-slider:active {
+  --fill: var(--color-accent);
+}
+input[type='range'].volume-slider:hover::-webkit-slider-thumb,
+input[type='range'].volume-slider:focus-visible::-webkit-slider-thumb,
+input[type='range'].volume-slider:active::-webkit-slider-thumb {
+  opacity: 1;
+}
+input[type='range'].volume-slider:hover::-moz-range-thumb,
+input[type='range'].volume-slider:focus-visible::-moz-range-thumb,
+input[type='range'].volume-slider:active::-moz-range-thumb {
+  opacity: 1;
+}
