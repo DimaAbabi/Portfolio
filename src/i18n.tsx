@@ -2,7 +2,8 @@ import { createContext, useContext, useLayoutEffect, useRef, useState, type Reac
 import type { Localized } from './data/modelsData';
 
 export type Lang = 'ru' | 'en' | 'cz' | 'lt';
-export const LANGS: Lang[] = ['ru', 'en', 'cz', 'lt'];
+/** Order of the buttons in the language switcher */
+export const LANGS: Lang[] = ['en', 'cz', 'lt', 'ru'];
 
 /** Locale used for number formatting (e.g. polygon counts: 103 276 / 103,276) */
 export const LOCALES: Record<Lang, string> = { ru: 'ru-RU', en: 'en-US', cz: 'cs-CZ', lt: 'lt-LT' };
@@ -77,14 +78,11 @@ interface I18nCtx {
 
 const Ctx = createContext<I18nCtx | null>(null);
 
+/** A saved choice wins; first-time visitors (nothing in localStorage) always get English. */
 function initialLang(): Lang {
   const saved = localStorage.getItem('lang');
   if (saved && (LANGS as string[]).includes(saved)) return saved as Lang;
-  const nav = navigator.language.slice(0, 2);
-  if (nav === 'cs') return 'cz';
-  if (nav === 'en') return 'en';
-  if (nav === 'lt') return 'lt';
-  return 'ru';
+  return 'en';
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
