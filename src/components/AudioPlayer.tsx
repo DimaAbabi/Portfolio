@@ -6,7 +6,7 @@ import { url } from '../assets';
 const TRACKS = [
   { file: 'End Of The Water - Mondo Loops.mp3', title: 'End Of The Water', artist: 'Mondo Loops' },
   { file: 'Wisp X - A Chat By The Ocean.mp3', title: 'A Chat By The Ocean', artist: 'Wisp X' },
-  { file: 'let go - Kaiyo.mp3', title: 'let go', artist: 'Kaiyo' },
+  { file: 'let go - Kaiyo.mp3', title: 'let go', artist: 'Kaiyo', url: 'https://open.spotify.com/track/6nTgyxPC2mNwUn459YqP8M?si=2b8b60a4cebb4f54' },
   { file: 'Night Coffee - S N U G.mp3', title: 'Night Coffee', artist: 'S N U G' },
   {
     file: 'Shimmering Nights (Yasumu & Mondo Loops) - As Featured On Lofi Girl - 4.A.M Study Sessions - Mondo Loops.mp3',
@@ -95,7 +95,7 @@ export default function AudioPlayer() {
       />
 
       {/* Left: track info */}
-      <TrackInfo title={track.title} artist={track.artist} playing={playing} />
+      <TrackInfo title={track.title} artist={track.artist} url={track.url} playing={playing} />
 
       {/* Center: transport */}
       <div className="flex items-center gap-1">
@@ -138,7 +138,7 @@ export default function AudioPlayer() {
 /* ------------------------------------------------------------------ */
 
 /** Title + artist: each on ONE line, clipped with "…" (.track-line in index.css) — never scrolls or wraps */
-function TrackInfo({ title, artist, playing }: { title: string; artist: string; playing: boolean }) {
+function TrackInfo({ title, artist, url, playing }: { title: string; artist: string; url?: string; playing: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <span
@@ -149,7 +149,19 @@ function TrackInfo({ title, artist, playing }: { title: string; artist: string; 
       />
       <div className="flex w-32 min-w-0 flex-col gap-0.5 sm:w-48" title={`${title} — ${artist}`}>
         <div className="track-line text-[15px] font-semibold leading-snug text-white">{title}</div>
-        <div className="track-line text-[13px] leading-snug text-snow/85">{artist}</div>
+        {url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="track-line text-[13px] leading-snug text-snow/85 hover:text-cyan-400 hover:underline transition-colors"
+            onClick={(e) => e.stopPropagation()} // Чтобы клик по ссылке не запускал плеер
+          >
+            {artist}
+          </a>
+        ) : (
+          <div className="track-line text-[13px] leading-snug text-snow/85">{artist}</div>
+        )}
       </div>
     </div>
   );
